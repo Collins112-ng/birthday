@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> HAPPY BIRTHDAY ❤️</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #dda0dd; /* Lavender */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    overflow: hidden;
+    color: #fff;
+    text-align: center;
+  }
+
+  #message {
+    font-size: 2rem;
+    max-width: 700px;
+    z-index: 10;
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  button {
+    background-color: #ff69b4;
+    border: none;
+    padding: 15px 30px;
+    margin: 10px;
+    font-size: 1.2rem;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover { background-color: #ff1493; }
+
+  #reason {
+    font-size: 1.5rem;
+    margin-top: 15px;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  /* Floating hearts */
+  .heart {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #ff69b4;
+    transform: rotate(-45deg);
+    animation: float 5s linear infinite;
+  }
+  .heart::before, .heart::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #ff69b4;
+    border-radius: 50%;
+  }
+  .heart::before { top: -10px; left: 0; }
+  .heart::after { top: 0; left: 10px; }
+  @keyframes float {
+    0% {transform: translateY(0) rotate(-45deg); opacity:1;}
+    100% {transform: translateY(-600px) rotate(-45deg); opacity:0;}
+  }
+
+  /* Heart explosion */
+  .explosion-heart {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: #ff1493;
+    transform: rotate(-45deg);
+    border-radius: 0;
+    animation: explode 1s forwards;
+  }
+  .explosion-heart::before, .explosion-heart::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: #ff1493;
+    border-radius: 50%;
+  }
+  .explosion-heart::before { top: -7px; left: 0; }
+  .explosion-heart::after { top: 0; left: 7px; }
+  @keyframes explode {
+    0% {opacity:1; transform: translate(0,0) rotate(-45deg) scale(1);}
+    100% {opacity:0; transform: translate(var(--x), var(--y)) rotate(0deg) scale(1.5);}
+  }
+
+  /* Overlay for click-to-start */
+  #overlay {
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.8);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index: 100;
+    flex-direction: column;
+    cursor: pointer;
+  }
+  #overlay h1 {
+    color: #fff;
+    font-size: 2rem;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="overlay">
+  <h1>Tap Anywhere to Start the Magic ✨</h1>
+  <button>Start 🎵</button>
+</div>
+
+<div id="message"></div>
+<button id="revealBtn">Click for a Reason I Love You ❤️</button>
+<div id="reason"></div>
+
+<!-- Updated to NI_WE.mp3 -->
+<audio id="song" src="NI_WE.mp3" loop></audio>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const overlay = document.getElementById('overlay');
+  const messageEl = document.getElementById("message");
+  const btn = document.getElementById('revealBtn');
+  const reasonEl = document.getElementById('reason');
+  const song = document.getElementById('song');
+  let i = 0;
+  let reasonIndex = 0;
+
+  const text = "Happy Birthday, my love! ❤️ Today is all about you.\n" +
+               "May your day be filled with laughter, joy, and sweet surprises.\n" +
+               "You light up my life more than candles on your cake ever could.\n" +
+               "Every moment with you is a gift I treasure deeply.\n" +
+               "I love you endlessly and I hope your birthday is as magical as you are. 💖";
+
+  const reasons = [
+    "Your presence makes a difference every single day! 🌟",
+    "You understand me like no one else ever does. 💖",
+    "You make my world brighter with your smile. ☀️",
+    "Life feels playful and exciting with you! 🎉",
+    "I feel lucky to share my time and moments with you. 🍀"
+  ];
+
+  // Type the message
+  function typeMessage() {
+    if(i < text.length){
+      messageEl.innerHTML += text.charAt(i) === '\n' ? '<br>' : text.charAt(i);
+      i++;
+      setTimeout(typeMessage, 80);
+    } else {
+      spawnHearts();
+    }
+  }
+
+  // Floating hearts
+  function spawnHearts() {
+    setInterval(() => {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.style.left = Math.random() * window.innerWidth + 'px';
+      heart.style.animationDuration = (3 + Math.random() * 2) + 's';
+      heart.style.width = heart.style.height = (10 + Math.random() * 20) + 'px';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 5000);
+    }, 300);
+  }
+
+  // Overlay tap starts music and message
+  overlay.addEventListener('click', () => {
+    overlay.style.display = 'none';
+    song.play().then(() => {
+      console.log("Music started");
+    }).catch(err => {
+      console.log("Autoplay blocked, click again: ", err);
+    });
+    typeMessage();
+  });
+
+  // Reveal reasons on button click
+  btn.addEventListener('click', (e) => {
+    for(let j=0; j<10; j++){
+      const explosion = document.createElement('div');
+      explosion.classList.add('explosion-heart');
+      explosion.style.left = e.clientX + 'px';
+      explosion.style.top = e.clientY + 'px';
+      const angle = Math.random() * 2 * Math.PI;
+      const radius = 50 + Math.random()*50;
+      explosion.style.setProperty('--x', `${Math.cos(angle)*radius}px`);
+      explosion.style.setProperty('--y', `${Math.sin(angle)*radius}px`);
+      document.body.appendChild(explosion);
+      setTimeout(() => explosion.remove(), 1000);
+    }
+
+    reasonEl.style.opacity = 0;
+    setTimeout(() => {
+      if(reasonIndex < reasons.length){
+        reasonEl.textContent = reasons[reasonIndex];
+      } 
+      if(reasonIndex === reasons.length - 1){
+        reasonEl.textContent += " 🎉 You are my everything! ❤️";
+      }
+      reasonEl.style.opacity = 1;
+      reasonIndex = (reasonIndex + 1) % reasons.length;
+    }, 200);
+  });
+
+});
+</script>
+
+</body>
+</html>
